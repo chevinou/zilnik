@@ -1,0 +1,70 @@
+services:
+
+  app:
+    build: .
+    container_name: zilnik-app
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_NAME: "Zilnik"
+      APP_SLOGAN: "Gestion des stocks et consommables"
+
+      # ── Authentification : 'sso' | 'ldap' | 'local' ──────────────
+      AUTH_METHOD: "sso"
+
+      # ── SSO ───────────────────────────────────────────────────────
+      SSO_LOGIN_URL:          "https://sso.exemple.fr/saml/index.php"
+      SSO_LOGOUT_URL:         "https://sso.exemple.fr/saml/logoutSSO.php"
+      SSO_TOKEN_EXCHANGE_URL: "https://sso.exemple.fr/saml/token_exchange.php"
+      SSO_SSL_VERIFY:         "true"
+
+      # ── LDAP / Active Directory ───────────────────────────────────
+      # LDAP_HOST:        "ldap://dc.exemple.fr"
+      # LDAP_PORT:        "389"
+      # LDAP_BASE_DN:     "dc=exemple,dc=fr"
+      # LDAP_BIND_DN:     "cn=svc-zilnik,ou=services,dc=exemple,dc=fr"
+      # LDAP_BIND_PASS:   "motdepasse"
+      # LDAP_ATTR_MAIL:   "mail"
+      # LDAP_ATTR_NOM:    "sn"
+      # LDAP_ATTR_PRENOM: "givenName"
+      # LDAP_ATTR_SERVICE:"department"
+      # LDAP_USER_FILTER: "(mail=%s)"
+
+      # ── Base de données ───────────────────────────────────────────
+      DB_HOST: "db"
+      DB_PORT: "3306"
+      DB_NAME: "zilnik"
+      DB_USER: "zilnik"
+      DB_PASS: "changeme"
+
+    volumes:
+      # Montez votre logo personnalisé si besoin
+      # - ./img/logo.png:/var/www/html/img/logo.png:ro
+      # config.php personnalisé (alternative aux variables d'env)
+      # - ./config.php:/var/www/html/config.php:ro
+      []
+
+  db:
+    image: mariadb:11
+    container_name: zilnik-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: "root_changeme"
+      MARIADB_DATABASE:      "zilnik"
+      MARIADB_USER:          "zilnik"
+      MARIADB_PASSWORD:      "changeme"
+    volumes:
+      - zilnik_db_data:/var/lib/mysql
+      - ./install.sql:/docker-entrypoint-initdb.d/install.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  zilnik_db_data:

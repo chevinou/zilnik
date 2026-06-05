@@ -1,0 +1,27 @@
+# ── Secrets & configuration locale ──────────────────────────────────
+# Ne jamais committer config.php avec des vraies valeurs !
+# Utilisez les variables d'environnement ou un fichier .env.
+# config.php  ← décommentez cette ligne si vous stockez les secrets dedans
+
+.env
+.env.local
+.env.*.local
+
+# ── Éditeurs & OS ────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# ── Logs ─────────────────────────────────────────────────────────────
+*.log
+/logs/
+
+# ── Dépendances (si Composer est ajouté un jour) ─────────────────────
+/vendor/
+
+# ── Docker volumes locaux ────────────────────────────────────────────
+zilnik_db_data/
