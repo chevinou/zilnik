@@ -153,7 +153,7 @@ server {
 
 ```bash
 # Clonez le dépôt
-git clone https://github.com/votre-org/zilnik.git
+git clone https://github.com/chevinou/zilnik.git
 cd zilnik
 
 # Copiez et adaptez docker-compose.yml (au minimum les mots de passe et l'URL SSO)
