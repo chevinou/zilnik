@@ -14,9 +14,10 @@ services:
       APP_SLOGAN: "Gestion des stocks et consommables"
 
       # ── Authentification : 'sso' | 'ldap' | 'local' ──────────────
+      # Changez cette valeur selon votre méthode d'auth
       AUTH_METHOD: "sso"
 
-      # ── SSO ───────────────────────────────────────────────────────
+      # ── SSO (si AUTH_METHOD = 'sso') ──────────────────────────────
       SSO_LOGIN_URL:          "https://sso.exemple.fr/saml/index.php"
       SSO_LOGOUT_URL:         "https://sso.exemple.fr/saml/logoutSSO.php"
       SSO_TOKEN_EXCHANGE_URL: "https://sso.exemple.fr/saml/token_exchange.php"

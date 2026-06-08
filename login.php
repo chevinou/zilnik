@@ -9,7 +9,11 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 require_once __DIR__ . '/config.php';
-require_once __DIR__ . '/includes/db.php';
+
+// Connexion PDO nécessaire pour la méthode 'local'
+if (!isset($pdo)) {
+    require_once __DIR__ . '/includes/db.php';
+}
 
 $method = AUTH_METHOD;
 $error  = '';
@@ -57,7 +61,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 'service' => $e[LDAP_ATTR_SERVICE][0] ?? '',
                                 'poste'   => '',
                             ];
-                            header('Location: index.php');
+                            $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+                            header('Location: ' . $base . '/index.php');
                             exit;
                         }
                     }
@@ -67,27 +72,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } elseif ($method === 'local') {
         // ── Authentification locale (base de données) ─────────────────
-        $stmt = $pdo->prepare("
-            SELECT lu.*, u.autorise
-            FROM local_users lu
-            JOIN users u ON u.mail = lu.mail
-            WHERE lu.mail = :mail AND lu.actif = 1
-        ");
-        $stmt->execute([':mail' => $login]);
-        $row = $stmt->fetch();
+        try {
+            $stmt = $pdo->prepare("
+                SELECT lu.*, u.autorise
+                FROM local_users lu
+                JOIN users u ON u.mail = lu.mail
+                WHERE lu.mail = :mail AND lu.actif = 1
+            ");
+            $stmt->execute([':mail' => $login]);
+            $row = $stmt->fetch();
+        } catch (\PDOException $e) {
+            $error = 'Erreur base de données : ' . htmlspecialchars($e->getMessage())
+                   . ' — Avez-vous bien exécuté install.sql et bin/create-user.php ?';
+            $row = null;
+        }
 
-        if (!$row || !password_verify($password, $row['password_hash'])) {
-            $error = 'Identifiant ou mot de passe incorrect.';
-        } else {
-            $_SESSION['zilnik_user'] = [
-                'mail'    => $row['mail'],
-                'nom'     => $row['nom']     ?? '',
-                'prenom'  => $row['prenom']  ?? '',
-                'service' => $row['service'] ?? '',
-                'poste'   => '',
-            ];
-            header('Location: index.php');
-            exit;
+        if (!isset($error)) {
+            if (!$row || !password_verify($password, $row['password_hash'])) {
+                $error = 'Identifiant ou mot de passe incorrect.';
+            } else {
+                $_SESSION['zilnik_user'] = [
+                    'mail'    => $row['mail'],
+                    'nom'     => $row['nom']     ?? '',
+                    'prenom'  => $row['prenom']  ?? '',
+                    'service' => $row['service'] ?? '',
+                    'poste'   => '',
+                ];
+                $base = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+                header('Location: ' . $base . '/index.php');
+                exit;
+            }
         }
     }
 }

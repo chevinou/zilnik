@@ -14,6 +14,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && a2enmod rewrite \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
+# Configuration PHP : sessions fiables dans Docker
+RUN { \
+    echo "session.save_path = /tmp"; \
+    echo "session.cookie_httponly = On"; \
+    echo "session.use_strict_mode = On"; \
+    echo "session.cookie_samesite = Lax"; \
+    echo "session.gc_maxlifetime = 3600"; \
+} > /usr/local/etc/php/conf.d/zilnik-session.ini \
+  && mkdir -p /tmp/sessions && chmod 1777 /tmp/sessions
+
 # Dossier de l'application
 WORKDIR /var/www/html
 
